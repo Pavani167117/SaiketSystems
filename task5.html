@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Blogging Platform</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+    margin: 0;
+}
+
+header {
+    background: #4338ca;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    box-sizing: border-box;
+}
+
+textarea {
+    height: 150px;
+}
+
+button {
+    background: #4338ca;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    margin: 5px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.post {
+    background: #eef2ff;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>My Blogging Platform</h1>
+    <p>Create and publish your blogs</p>
+</header>
+
+<div class="container">
+
+    <h2>Create Blog Post</h2>
+
+    <input type="text" id="title"
+           placeholder="Enter blog title">
+
+    <textarea id="content"
+              placeholder="Write your blog here"></textarea>
+
+    <button onclick="savePost()">Publish Blog</button>
+
+    <h2>Published Blogs</h2>
+
+    <div id="posts"></div>
+
+</div>
+
+<script>
+let blogs = JSON.parse(
+    localStorage.getItem("blogs") || "[]"
+);
+
+let editIndex = -1;
+
+function displayPosts() {
+
+    let output = "";
+
+    blogs.forEach((blog, index) => {
+
+        output += `
+        <div class="post">
+            <h3>${escapeHTML(blog.title)}</h3>
+            <p>${escapeHTML(blog.content)}</p>
+
+            <button onclick="editPost(${index})">
+                Edit
+            </button>
+
+            <button onclick="deletePost(${index})">
+                Delete
+            </button>
+        </div>
+        `;
+    });
+
+    document.getElementById("posts").innerHTML =
+        output || "<p>No blogs published yet.</p>";
+}
+
+function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+    });
+}
+
+function savePost() {
+
+    let title = document.getElementById("title").value.trim();
+    let content = document.getElementById("content").value.trim();
+
+    if (!title || !content) {
+        alert("Please enter title and content.");
+        return;
+    }
+
+    let post = {title, content};
+
+    if (editIndex === -1) {
+        blogs.push(post);
+    } else {
+        blogs[editIndex] = post;
+        editIndex = -1;
+    }
+
+    localStorage.setItem("blogs", JSON.stringify(blogs));
+
+    document.getElementById("title").value = "";
+    document.getElementById("content").value = "";
+
+    displayPosts();
+    alert("Blog saved successfully!");
+}
+
+function editPost(index) {
+
+    document.getElementById("title").value =
+        blogs[index].title;
+
+    document.getElementById("content").value =
+        blogs[index].content;
+
+    editIndex = index;
+}
+
+function deletePost(index) {
+
+    if (confirm("Delete this blog?")) {
+        blogs.splice(index, 1);
+
+        localStorage.setItem("blogs", JSON.stringify(blogs));
+
+        displayPosts();
+    }
+}
+
+displayPosts();
+</script>
+
+</body>
+</html>

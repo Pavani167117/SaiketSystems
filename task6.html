@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive To-Do App</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #ede9fe;
+    margin: 0;
+}
+
+.container {
+    background: white;
+    max-width: 500px;
+    margin: 60px auto;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #aaa;
+}
+
+h1 {
+    text-align: center;
+    color: #5b21b6;
+}
+
+input {
+    width: 65%;
+    padding: 12px;
+}
+
+button {
+    padding: 12px;
+    background: #7c3aed;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+li {
+    background: #f3f4f6;
+    padding: 12px;
+    margin: 10px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    overflow-wrap: anywhere;
+}
+
+.done {
+    text-decoration: line-through;
+    color: gray;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My To-Do List</h1>
+
+    <input type="text" id="taskInput"
+           placeholder="Enter a task">
+
+    <button onclick="addTask()">Add Task</button>
+
+    <h3>My Tasks</h3>
+
+    <ul id="taskList"></ul>
+
+</div>
+
+<script>
+function addTask() {
+
+    let input = document.getElementById("taskInput");
+    let task = input.value.trim();
+
+    if (task === "") {
+        alert("Please enter a task.");
+        return;
+    }
+
+    let li = document.createElement("li");
+
+    let span = document.createElement("span");
+    span.textContent = task;
+
+    span.onclick = function() {
+        span.classList.toggle("done");
+    };
+
+    let deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+
+    deleteButton.onclick = function() {
+        li.remove();
+    };
+
+    li.appendChild(span);
+    li.appendChild(deleteButton);
+
+    document.getElementById("taskList")
+    .appendChild(li);
+
+    input.value = "";
+}
+</script>
+
+</body>
+</html>
